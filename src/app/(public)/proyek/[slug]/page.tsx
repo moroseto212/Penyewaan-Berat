@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation'
 import { HtmlContent } from '@/components/html-content'
 import { NotConfiguredNotice } from '@/components/not-configured-notice'
 import { ProjectCard } from '@/components/cards'
+import { pageMetadata } from '@/lib/metadata'
 import {
   FALLBACK,
   formatDate,
@@ -31,10 +32,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     }
   }
 
-  return {
+  return pageMetadata({
     title: project.title,
     description: project.description?.slice(0, 160) ?? project.title,
-  }
+    path: `/proyek/${slug}`,
+  })
 }
 
 export default async function ProjectDetailPage({ params }: Props) {

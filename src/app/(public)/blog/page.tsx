@@ -1,9 +1,9 @@
-import type { Metadata } from 'next'
-import Image from 'next/image'
 import Link from 'next/link'
 
+import { BlogImage } from '@/components/blog-image'
 import { PageHero } from '@/components/page-hero'
 import { Pagination } from '@/components/pagination'
+import { pageMetadata } from '@/lib/metadata'
 import {
   FALLBACK,
   formatDate,
@@ -15,11 +15,12 @@ import {
 } from '@/lib/queries'
 import { toPage, toParam } from '@/lib/site'
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: 'Blog',
   description:
     'Informasi dan tips seputar alat berat, konstruksi, pertambangan, dan industri dari AlatBerat.',
-}
+  path: '/blog',
+})
 
 const PER_PAGE = 9
 
@@ -101,7 +102,7 @@ export default async function BlogIndexPage({ searchParams }: Props) {
                       className="bg-white rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-shadow group border border-gray-100"
                     >
                       <div className="relative overflow-hidden">
-                        <Image
+                        <BlogImage
                           src={resolveImage(post.image, FALLBACK.blog)}
                           alt={post.title}
                           width={600}

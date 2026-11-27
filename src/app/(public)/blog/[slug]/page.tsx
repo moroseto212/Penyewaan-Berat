@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation'
 
 import { HtmlContent } from '@/components/html-content'
 import { NotConfiguredNotice } from '@/components/not-configured-notice'
+import { pageMetadata } from '@/lib/metadata'
 import {
   FALLBACK,
   formatDate,
@@ -32,16 +33,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     }
   }
 
-  return {
+  return pageMetadata({
     title: post.title,
     description: stripHtml(post.excerpt ?? post.body, 160) || post.title,
-    openGraph: {
-      title: post.title,
-      description: stripHtml(post.excerpt ?? post.body, 160) || post.title,
-      images: post.image ? [post.image] : undefined,
-      type: 'article',
-    },
-  }
+    path: `/blog/${slug}`,
+    type: 'article',
+  })
 }
 
 /** Kartu ringkasan artikel di sidebar. */

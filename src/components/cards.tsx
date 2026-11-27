@@ -99,7 +99,7 @@ export function TestimonialStrip({
             <div key={`${testimonial.id}-${index}`} className="w-56 flex-shrink-0">
               <div className="bg-surface p-4 rounded-xl text-center h-full border border-gray-100">
                 <div className="text-left mb-2">
-                  <h4 className="font-semibold text-ink text-xs">{testimonial.client_name}</h4>
+                  <p className="font-semibold text-ink text-xs">{testimonial.client_name}</p>
                   <p className="text-[10px] text-gray-500">{testimonial.company}</p>
                 </div>
                 <div className="flex justify-start mb-1.5">

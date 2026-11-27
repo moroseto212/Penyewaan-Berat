@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation'
 
 import { EquipmentCard } from '@/components/equipment-card'
 import { NotConfiguredNotice } from '@/components/not-configured-notice'
+import { pageMetadata } from '@/lib/metadata'
 import {
   FALLBACK,
   formatRupiah,
@@ -31,12 +32,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     }
   }
 
-  return {
+  return pageMetadata({
     title: item.name,
     description:
       item.description?.slice(0, 160) ??
       `Sewa ${item.name}${item.brand ? ` (${item.brand})` : ''} bersama AlatBerat. Ketersediaan dan harga terbaik.`,
-  }
+    path: `/katalog-alat/${slug}`,
+  })
 }
 
 export default async function EquipmentDetailPage({ params }: Props) {
@@ -62,6 +64,7 @@ export default async function EquipmentDetailPage({ params }: Props) {
   )
   const thumbnails = gallery.length > 0 ? gallery : []
   const price = item.price ?? 0
+  const canRent = item.status === 'available' && item.available_units > 0
 
   const whatsappText = encodeURIComponent(
     `Halo AlatBerat, saya tertarik menyewa ${item.name} (${item.brand ?? '-'}). Mohon informasi ketersediaan dan harga.`,
@@ -228,13 +231,19 @@ export default async function EquipmentDetailPage({ params }: Props) {
                   </div>
                 </div>
 
-                <Link
-                  href="/kontak"
-                  className="block w-full text-center px-6 py-4 bg-brand text-ink font-semibold rounded-lg hover:bg-yellow-400 transition-colors mb-3"
-                >
-                  <i className="fas fa-paper-plane mr-2" />
-                  Sewa Sekarang
-                </Link>
+                {canRent ? (
+                  <Link
+                    href="/kontak"
+                    className="block w-full text-center px-6 py-4 bg-brand text-ink font-semibold rounded-lg hover:bg-yellow-400 transition-colors mb-3"
+                  >
+                    <i className="fas fa-paper-plane mr-2" />
+                    Sewa Sekarang
+                  </Link>
+                ) : (
+                  <p className="w-full text-center px-6 py-4 bg-gray-100 text-gray-600 font-semibold rounded-lg mb-3">
+                    Alat sedang tidak tersedia untuk disewa.
+                  </p>
+                )}
                 {SITE.whatsapp && (
                   <a
                     href={`${SITE.whatsapp}?text=${whatsappText}`}

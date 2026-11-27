@@ -1,14 +1,15 @@
-import type { Metadata } from 'next'
 import Image from 'next/image'
 
 import { PageHero } from '@/components/page-hero'
+import { pageMetadata } from '@/lib/metadata'
 import { getTestimonials } from '@/lib/queries'
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: 'Tentang Kami',
   description:
     'Kenali sejarah, visi, misi, dan nilai-nilai perusahaan AlatBerat, mitra penyedia alat berat dan layanan pertambangan sejak 2010.',
-}
+  path: '/tentang-kami',
+})
 
 const TEAM = [
   { name: 'Andi Pratama', role: 'CEO & Founder', photo: 'photo-1560250097-0b93528c311a' },

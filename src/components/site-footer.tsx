@@ -41,7 +41,7 @@ export function SiteFooter() {
                   key={icon}
                   href="#"
                   aria-label={icon}
-                  className="w-10 h-10 bg-ink-soft rounded-full flex items-center justify-center text-gray-400 hover:bg-brand hover:text-ink transition-all duration-300"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink-soft text-gray-400 transition-all duration-300 hover:bg-brand hover:text-ink"
                 >
                   <i className={`fab ${icon}`} />
                 </a>
@@ -56,7 +56,7 @@ export function SiteFooter() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-gray-400 hover:text-brand transition-colors text-sm"
+                    className="inline-flex min-h-[44px] min-w-[44px] items-center text-gray-400 hover:text-brand transition-colors text-sm"
                   >
                     <i className="fas fa-chevron-right mr-2 text-brand text-xs" />
                     {link.label}
@@ -73,7 +73,7 @@ export function SiteFooter() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-gray-400 hover:text-brand transition-colors text-sm"
+                    className="inline-flex min-h-[44px] min-w-[44px] items-center text-gray-400 hover:text-brand transition-colors text-sm"
                   >
                     <i className="fas fa-chevron-right mr-2 text-brand text-xs" />
                     {link.label}
@@ -98,7 +98,7 @@ export function SiteFooter() {
                 <i className="fas fa-envelope text-brand" />
                 <a
                   href={`mailto:${SITE.email}`}
-                  className="text-gray-400 hover:text-brand transition-colors text-sm"
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center text-gray-400 hover:text-brand transition-colors text-sm"
                 >
                   {SITE.email}
                 </a>

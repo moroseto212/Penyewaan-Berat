@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { NAV_CATALOG, NAV_SERVICES } from '@/lib/site'
 
@@ -27,6 +27,22 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false)
   const [openCatalog, setOpenCatalog] = useState(false)
   const [openServices, setOpenServices] = useState(false)
+  const [openDesktopCatalog, setOpenDesktopCatalog] = useState(false)
+  const [openDesktopServices, setOpenDesktopServices] = useState(false)
+
+  useEffect(() => {
+    if (!open) return
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      setOpen(false)
+      setOpenCatalog(false)
+      setOpenServices(false)
+    }
+
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [open])
 
   return (
     <nav className="bg-ink sticky top-0 z-50 shadow-lg">
@@ -43,7 +59,7 @@ export function SiteHeader() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`px-3 py-2 text-sm font-medium transition-colors hover:text-brand ${
+                className={`flex min-h-[44px] items-center px-3 py-2 text-sm font-medium transition-colors hover:text-brand ${
                   isActive(pathname, link.href) ? 'text-brand' : 'text-white'
                 }`}
               >
@@ -51,21 +67,37 @@ export function SiteHeader() {
               </Link>
             ))}
 
-            <div className="relative group">
+            <div
+              className="relative"
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget)) setOpenDesktopCatalog(false)
+              }}
+            >
               <button
-                className={`px-3 py-2 text-sm font-medium transition-colors hover:text-brand flex items-center ${
+                type="button"
+                aria-haspopup="true"
+                aria-expanded={openDesktopCatalog}
+                aria-controls="desktop-catalog-menu"
+                onClick={() => setOpenDesktopCatalog((value) => !value)}
+                className={`flex min-h-[44px] items-center px-3 py-2 text-sm font-medium transition-colors hover:text-brand ${
                   isActive(pathname, '/katalog-alat', true) ? 'text-brand' : 'text-white'
                 }`}
               >
                 Katalog Alat
                 <i className="fas fa-chevron-down ml-1 text-xs" />
               </button>
-              <div className="absolute left-0 w-56 bg-white rounded-b-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 border-t-2 border-brand">
+              <div
+                id="desktop-catalog-menu"
+                className={`absolute left-0 w-56 bg-white rounded-b-lg shadow-xl transition-all duration-200 z-50 border-t-2 border-brand ${
+                  openDesktopCatalog ? 'opacity-100 visible' : 'opacity-0 invisible'
+                }`}
+              >
                 {NAV_CATALOG.map((item) => (
                   <Link
                     key={item.href}
                     href={item.href}
-                    className="block px-4 py-3 text-sm text-[#333333] hover:bg-surface hover:text-brand transition-colors"
+                    onClick={() => setOpenDesktopCatalog(false)}
+                    className="flex min-h-[44px] items-center px-4 py-3 text-sm text-[#333333] hover:bg-surface hover:text-brand transition-colors"
                   >
                     <i className={`fas ${item.icon} mr-2 text-brand`} />
                     {item.label}
@@ -74,9 +106,19 @@ export function SiteHeader() {
               </div>
             </div>
 
-            <div className="relative group">
+            <div
+              className="relative"
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget)) setOpenDesktopServices(false)
+              }}
+            >
               <button
-                className={`px-3 py-2 text-sm font-medium transition-colors hover:text-brand flex items-center ${
+                type="button"
+                aria-haspopup="true"
+                aria-expanded={openDesktopServices}
+                aria-controls="desktop-services-menu"
+                onClick={() => setOpenDesktopServices((value) => !value)}
+                className={`flex min-h-[44px] items-center px-3 py-2 text-sm font-medium transition-colors hover:text-brand ${
                   isActive(pathname, '/layanan', true) ||
                   isActive(pathname, '/area-layanan')
                     ? 'text-brand'
@@ -86,12 +128,18 @@ export function SiteHeader() {
                 Layanan
                 <i className="fas fa-chevron-down ml-1 text-xs" />
               </button>
-              <div className="absolute left-0 w-56 bg-white rounded-b-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 border-t-2 border-brand">
+              <div
+                id="desktop-services-menu"
+                className={`absolute left-0 w-56 bg-white rounded-b-lg shadow-xl transition-all duration-200 z-50 border-t-2 border-brand ${
+                  openDesktopServices ? 'opacity-100 visible' : 'opacity-0 invisible'
+                }`}
+              >
                 {NAV_SERVICES.map((item) => (
                   <Link
                     key={item.href}
                     href={item.href}
-                    className="block px-4 py-3 text-sm text-[#333333] hover:bg-surface hover:text-brand transition-colors"
+                    onClick={() => setOpenDesktopServices(false)}
+                    className="flex min-h-[44px] items-center px-4 py-3 text-sm text-[#333333] hover:bg-surface hover:text-brand transition-colors"
                   >
                     <i className={`fas ${item.icon} mr-2 text-brand`} />
                     {item.label}
@@ -104,7 +152,7 @@ export function SiteHeader() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`px-3 py-2 text-sm font-medium transition-colors hover:text-brand ${
+                className={`flex min-h-[44px] items-center px-3 py-2 text-sm font-medium transition-colors hover:text-brand ${
                   isActive(pathname, link.href) ? 'text-brand' : 'text-white'
                 }`}
               >
@@ -119,11 +167,12 @@ export function SiteHeader() {
                 type="text"
                 name="search"
                 placeholder="Cari alat..."
-                className="w-48 pl-10 pr-4 py-2 bg-ink-soft text-white text-sm rounded-full border border-gray-600 focus:outline-none focus:border-brand transition-colors placeholder-gray-400"
+                className="h-11 w-48 pl-10 pr-4 bg-ink-soft text-white text-sm rounded-full border border-gray-600 focus:outline-none focus:border-brand transition-colors placeholder-gray-400"
               />
               <button
                 type="submit"
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-brand"
+                aria-label="Cari alat"
+                className="absolute left-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center text-gray-400 hover:text-brand"
               >
                 <i className="fas fa-search" />
               </button>
@@ -133,10 +182,12 @@ export function SiteHeader() {
           {/* Mobile toggle */}
           <div className="lg:hidden flex items-center">
             <button
+              type="button"
               onClick={() => setOpen((value) => !value)}
-              aria-label="Buka menu"
+              aria-label={open ? 'Tutup menu' : 'Buka menu'}
               aria-expanded={open}
-              className="text-white hover:text-brand focus:outline-none p-2"
+              aria-controls="mobile-menu"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center p-2 text-white hover:text-brand focus:outline-none"
             >
               <i className={`fas ${open ? 'fa-xmark' : 'fa-bars'} text-2xl`} />
             </button>
@@ -146,7 +197,7 @@ export function SiteHeader() {
 
       {/* Mobile menu */}
       {open && (
-        <div className="lg:hidden bg-ink border-t border-gray-700">
+        <div id="mobile-menu" className="lg:hidden bg-ink border-t border-gray-700">
           <div className="px-4 py-3">
             <form action="/katalog-alat">
               <div className="relative">
@@ -154,11 +205,12 @@ export function SiteHeader() {
                   type="text"
                   name="search"
                   placeholder="Cari alat..."
-                  className="w-full pl-10 pr-4 py-2 bg-ink-soft text-white text-sm rounded-full border border-gray-600 focus:outline-none focus:border-brand transition-colors placeholder-gray-400"
+                  className="h-11 w-full pl-10 pr-4 bg-ink-soft text-white text-sm rounded-full border border-gray-600 focus:outline-none focus:border-brand transition-colors placeholder-gray-400"
                 />
                 <button
                   type="submit"
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+                  aria-label="Cari alat"
+                  className="absolute left-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center text-gray-400"
                 >
                   <i className="fas fa-search" />
                 </button>
@@ -171,7 +223,7 @@ export function SiteHeader() {
               key={link.href}
               href={link.href}
               onClick={() => setOpen(false)}
-              className={`block px-4 py-3 text-sm font-medium transition-colors ${
+              className={`flex min-h-[44px] items-center px-4 py-3 text-sm font-medium transition-colors ${
                 isActive(pathname, link.href)
                   ? 'text-brand bg-ink-soft'
                   : 'text-white hover:text-brand hover:bg-ink-soft'
@@ -183,8 +235,11 @@ export function SiteHeader() {
 
           <div>
             <button
+              type="button"
+              aria-expanded={openCatalog}
+              aria-controls="mobile-catalog-menu"
               onClick={() => setOpenCatalog((value) => !value)}
-              className="w-full flex items-center justify-between px-4 py-3 text-sm font-medium text-white hover:text-brand hover:bg-ink-soft transition-colors"
+              className="flex min-h-[44px] w-full items-center justify-between px-4 py-3 text-sm font-medium text-white hover:text-brand hover:bg-ink-soft transition-colors"
             >
               <span>Katalog Alat</span>
               <i
@@ -192,13 +247,16 @@ export function SiteHeader() {
               />
             </button>
             {openCatalog && (
-              <div className="bg-ink-soft">
+              <div id="mobile-catalog-menu" className="bg-ink-soft">
                 {NAV_CATALOG.map((item) => (
                   <Link
                     key={item.href}
                     href={item.href}
-                    onClick={() => setOpen(false)}
-                    className="block px-8 py-2 text-sm text-gray-300 hover:text-brand transition-colors"
+                    onClick={() => {
+                      setOpen(false)
+                      setOpenCatalog(false)
+                    }}
+                    className="flex min-h-[44px] items-center px-8 py-2 text-sm text-gray-300 hover:text-brand transition-colors"
                   >
                     {item.label}
                   </Link>
@@ -209,8 +267,11 @@ export function SiteHeader() {
 
           <div>
             <button
+              type="button"
+              aria-expanded={openServices}
+              aria-controls="mobile-services-menu"
               onClick={() => setOpenServices((value) => !value)}
-              className="w-full flex items-center justify-between px-4 py-3 text-sm font-medium text-white hover:text-brand hover:bg-ink-soft transition-colors"
+              className="flex min-h-[44px] w-full items-center justify-between px-4 py-3 text-sm font-medium text-white hover:text-brand hover:bg-ink-soft transition-colors"
             >
               <span>Layanan</span>
               <i
@@ -218,13 +279,16 @@ export function SiteHeader() {
               />
             </button>
             {openServices && (
-              <div className="bg-ink-soft">
+              <div id="mobile-services-menu" className="bg-ink-soft">
                 {NAV_SERVICES.map((item) => (
                   <Link
                     key={item.href}
                     href={item.href}
-                    onClick={() => setOpen(false)}
-                    className="block px-8 py-2 text-sm text-gray-300 hover:text-brand transition-colors"
+                    onClick={() => {
+                      setOpen(false)
+                      setOpenServices(false)
+                    }}
+                    className="flex min-h-[44px] items-center px-8 py-2 text-sm text-gray-300 hover:text-brand transition-colors"
                   >
                     {item.label}
                   </Link>
@@ -238,7 +302,7 @@ export function SiteHeader() {
               key={link.href}
               href={link.href}
               onClick={() => setOpen(false)}
-              className={`block px-4 py-3 text-sm font-medium transition-colors ${
+              className={`flex min-h-[44px] items-center px-4 py-3 text-sm font-medium transition-colors ${
                 isActive(pathname, link.href)
                   ? 'text-brand bg-ink-soft'
                   : 'text-white hover:text-brand hover:bg-ink-soft'

@@ -5,12 +5,20 @@
  */
 const whatsappNumber = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '').replace(/\D/g, '')
 
+export const LOCAL_IMAGE = '/images/hero-faq.jpg'
+
 export const SITE = {
   name: 'AlatBerat',
   title: 'AlatBerat - Solusi Penyewaan Alat Berat Terpercaya',
   description:
     'AlatBerat menyediakan layanan penyewaan alat berat untuk konstruksi, pertambangan, dan industri di seluruh Indonesia.',
-  url: (process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000').replace(/\/$/, ''),
+  url: (
+    process.env.NEXT_PUBLIC_SITE_URL ??
+    (process.env.NODE_ENV === 'production'
+      ? 'https://penyewaan-berat.vercel.app'
+      : 'http://localhost:3000')
+  ).replace(/\/$/, ''),
+  ogImage: LOCAL_IMAGE,
   whatsapp: whatsappNumber ? `https://wa.me/${whatsappNumber}` : '',
   phone: process.env.NEXT_PUBLIC_CONTACT_PHONE ?? '+62 800-0000-0000',
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? 'info@alatberat.com',

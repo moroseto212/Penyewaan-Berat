@@ -53,7 +53,7 @@ export function EquipmentCard({
           </span>
           <Link
             href={`/katalog-alat/${item.slug}`}
-            className="text-sm text-ink hover:text-brand font-medium transition-colors"
+            className="inline-flex min-h-[44px] items-center -mx-2 px-2 text-sm text-ink hover:text-brand font-medium transition-colors"
           >
             Detail <i className="fas fa-arrow-right ml-1" />
           </Link>

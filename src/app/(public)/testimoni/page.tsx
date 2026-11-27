@@ -1,16 +1,17 @@
-import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 
 import { PageHero } from '@/components/page-hero'
 import { Pagination } from '@/components/pagination'
+import { pageMetadata } from '@/lib/metadata'
 import { FALLBACK, getTestimonialCount, getTestimonials, resolveImage } from '@/lib/queries'
 import { toPage } from '@/lib/site'
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: 'Testimonial',
   description: 'Apa kata klien kami tentang layanan AlatBerat.',
-}
+  path: '/testimoni',
+})
 
 const PER_PAGE = 9
 

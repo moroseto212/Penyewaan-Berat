@@ -1,16 +1,17 @@
-import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { FaqAccordion } from '@/components/faq-accordion'
 import { PageHero } from '@/components/page-hero'
+import { pageMetadata } from '@/lib/metadata'
 import { getFaqs } from '@/lib/queries'
 import { SITE } from '@/lib/site'
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: 'Pertanyaan Umum',
   description:
     'Temukan jawaban untuk pertanyaan yang sering diajukan tentang layanan penyewaan alat berat kami.',
-}
+  path: '/faq',
+})
 
 /** Dipakai hanya bila tabel `faqs` masih kosong, sama seperti fallback di Blade. */
 const FALLBACK_FAQS = [

@@ -25,7 +25,12 @@ export function ContactForm() {
 
   if (state.status === 'success') {
     return (
-      <div className="bg-green-50 border border-green-200 text-green-700 px-6 py-4 rounded-2xl flex items-center">
+      <div
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        className="bg-green-50 border border-green-200 text-green-700 px-6 py-4 rounded-2xl flex items-center"
+      >
         <i className="fas fa-check-circle text-green-500 mr-3 text-xl" />
         {state.message}
       </div>
@@ -35,7 +40,11 @@ export function ContactForm() {
   return (
     <form action={formAction} className="space-y-6" noValidate>
       {state.status === 'error' && state.message && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-5 py-3 rounded-xl text-sm">
+        <div
+          role="alert"
+          aria-atomic="true"
+          className="bg-red-50 border border-red-200 text-red-700 px-5 py-3 rounded-xl text-sm"
+        >
           {state.message}
         </div>
       )}

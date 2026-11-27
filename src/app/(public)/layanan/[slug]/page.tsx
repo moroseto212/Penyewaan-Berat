@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 
 import { HtmlContent } from '@/components/html-content'
 import { NotConfiguredNotice } from '@/components/not-configured-notice'
+import { pageMetadata } from '@/lib/metadata'
 import { getRelatedServices, getServiceBySlug } from '@/lib/queries'
 import { SITE } from '@/lib/site'
 import { isSupabaseConfigured } from '@/lib/supabase/config'
@@ -22,10 +23,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     }
   }
 
-  return {
+  return pageMetadata({
     title: service.title,
     description: service.description?.slice(0, 160) ?? `Informasi lengkap layanan ${service.title}.`,
-  }
+    path: `/layanan/${slug}`,
+  })
 }
 
 export default async function ServiceDetailPage({ params }: Props) {

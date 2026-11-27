@@ -1,15 +1,16 @@
-import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 
 import { PageHero } from '@/components/page-hero'
+import { pageMetadata } from '@/lib/metadata'
 import { getServices } from '@/lib/queries'
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: 'Layanan',
   description:
     'Solusi lengkap untuk kebutuhan alat berat Anda: penyewaan, perawatan dan perbaikan, serta logistik dan mobilisasi di seluruh Indonesia.',
-}
+  path: '/layanan',
+})
 
 const ADVANTAGES = [
   {

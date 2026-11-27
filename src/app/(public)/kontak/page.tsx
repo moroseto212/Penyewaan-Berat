@@ -1,15 +1,16 @@
-import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { PageHero } from '@/components/page-hero'
+import { pageMetadata } from '@/lib/metadata'
 import { SITE } from '@/lib/site'
 import { ContactForm } from './contact-form'
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: 'Hubungi Kami',
   description:
     'Kami siap mendengarkan kebutuhan Anda. Hubungi tim AlatBerat untuk penyewaan alat berat, penawaran harga, dan kerja sama.',
-}
+  path: '/kontak',
+})
 
 const CONTACT_ITEMS = [
   {

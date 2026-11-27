@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { Inter } from 'next/font/google'
 
+import { siteJsonLd } from '@/lib/metadata'
 import { SITE } from '@/lib/site'
 
 import './globals.css'
@@ -10,17 +11,30 @@ const inter = Inter({
   variable: '--font-inter',
 })
 
+const jsonLd = JSON.stringify(siteJsonLd).replace(/</g, '\\u003c')
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'),
+  metadataBase: new URL(SITE.url),
   title: {
     default: SITE.title,
     template: `%s | ${SITE.name}`,
   },
   description: SITE.description,
+  alternates: { canonical: '/' },
   openGraph: {
     type: 'website',
     locale: 'id_ID',
     siteName: SITE.name,
+    url: '/',
+    title: SITE.title,
+    description: SITE.description,
+    images: [{ url: SITE.ogImage, alt: SITE.name }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: SITE.title,
+    description: SITE.description,
+    images: [SITE.ogImage],
   },
 }
 
@@ -37,6 +51,10 @@ export default function RootLayout({
         <link
           rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLd }}
         />
       </head>
       <body className="font-sans text-[#333333] bg-white">{children}</body>

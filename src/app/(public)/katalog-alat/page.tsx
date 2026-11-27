@@ -1,18 +1,19 @@
-import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { EquipmentCard } from '@/components/equipment-card'
 import { PageHero } from '@/components/page-hero'
 import { Pagination } from '@/components/pagination'
-import { toPage, toParam } from '@/lib/site'
+import { pageMetadata } from '@/lib/metadata'
 import { getCategories, getEquipmentList } from '@/lib/queries'
 import type { EquipmentSort } from '@/lib/queries'
+import { toPage, toParam } from '@/lib/site'
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: 'Katalog Alat Berat',
   description:
     'Temukan alat berat yang sesuai dengan kebutuhan proyek Anda: excavator, bulldozer, dump truck, crane, forklift, dan lainnya. Tersedia untuk disewa dengan harga terbaik.',
-}
+  path: '/katalog-alat',
+})
 
 const SORTS: { value: EquipmentSort; label: string }[] = [
   { value: 'terbaru', label: 'Terbaru' },
