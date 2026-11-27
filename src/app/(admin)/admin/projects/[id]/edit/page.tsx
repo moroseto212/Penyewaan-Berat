@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import {
+  BODY_HINT,
   Checkbox,
   Field,
   FileInput,
@@ -60,7 +61,7 @@ export default async function ProjectEditPage({ params, searchParams }: Props) {
         <TextArea name="description" rows={3} defaultValue={project.description} />
       </Field>
 
-      <Field label="Isi Lengkap" htmlFor="body">
+      <Field label="Isi Lengkap" htmlFor="body" hint={BODY_HINT}>
         <TextArea name="body" rows={10} defaultValue={project.body} />
       </Field>
 

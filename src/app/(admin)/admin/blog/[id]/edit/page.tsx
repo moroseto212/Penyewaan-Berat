@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import {
+  BODY_HINT,
   Checkbox,
   Field,
   FileInput,
@@ -50,7 +51,7 @@ export default async function BlogEditPage({ params, searchParams }: Props) {
         <TextArea name="excerpt" rows={3} defaultValue={post.excerpt} />
       </Field>
 
-      <Field label="Isi Artikel" htmlFor="body">
+      <Field label="Isi Artikel" htmlFor="body" hint={BODY_HINT}>
         <TextArea name="body" rows={14} defaultValue={post.body} />
       </Field>
 

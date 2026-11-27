@@ -33,7 +33,14 @@ body {
   animation: marquee-kecil linear infinite;
 }
 
-/* Konten HTML dari database (body artikel / layanan) */
+/* Konten body layanan / artikel / proyek dari database */
+.prose-content h2 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #1f1f1f;
+  margin: 1.75rem 0 0.75rem;
+}
 .prose-content h3 {
   font-size: 1.25rem;
   font-weight: 700;

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 
 import {
+  BODY_HINT,
   Checkbox,
   Field,
   FileInput,
@@ -36,7 +37,7 @@ export default async function BlogCreatePage({ searchParams }: Props) {
         <TextArea name="excerpt" rows={3} />
       </Field>
 
-      <Field label="Isi Artikel" htmlFor="body" hint="Mendukung HTML dasar.">
+      <Field label="Isi Artikel" htmlFor="body" hint={BODY_HINT}>
         <TextArea name="body" rows={14} />
       </Field>
 

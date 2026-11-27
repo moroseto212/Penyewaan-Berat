@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 
-import { Checkbox, Field, FileInput, TextArea, TextInput } from '@/components/admin/form-controls'
+import { BODY_HINT, Checkbox, Field, FileInput, TextArea, TextInput } from '@/components/admin/form-controls'
 import { FormShell } from '@/components/admin/form-shell'
 import { toParam } from '@/lib/site'
 import { storeService } from '../actions'
@@ -30,7 +30,7 @@ export default async function ServiceCreatePage({ searchParams }: Props) {
         <TextArea name="description" rows={3} />
       </Field>
 
-      <Field label="Isi Lengkap" htmlFor="body" hint="Mendukung HTML dasar.">
+      <Field label="Isi Lengkap" htmlFor="body" hint={BODY_HINT}>
         <TextArea name="body" rows={10} />
       </Field>
 
