@@ -7,6 +7,7 @@ import {
   boolValue,
   dbError,
   field,
+  file,
   files,
   flashError,
   flashSuccess,
@@ -57,21 +58,41 @@ async function payload(form: FormData): Promise<Payload | string> {
 
 /** File diunggah lebih dulu; bila tidak ada file, dipakai URL yang diisi. */
 async function resolveMainImage(form: FormData): Promise<{ url: string | null } | { error: string }> {
-  const [file] = form.getAll('image').filter((value): value is File => value instanceof File)
-  if (file && file.size > 0) {
-    const result = await uploadImage(BUCKETS.projects, file)
+  const uploaded = file(form, 'image')
+  if (uploaded) {
+    const result = await uploadImage(BUCKETS.projects, uploaded)
     return 'error' in result ? { error: result.error } : { url: result.url }
   }
   return { url: nullableText(form, 'image_url') }
 }
 
-/** Menambah gambar galeri (file dan/atau URL) dengan sort_order berlanjut. */
-async function addGalleryImages(
-  form: FormData,
+type PreparedGallery = { paths: string[]; uploaded: string[] }
+
+/** Upload galeri dilakukan sebelum record induk disentuh. */
+async function prepareGallery(form: FormData): Promise<PreparedGallery | { error: string }> {
+  const uploads = await Promise.all(
+    files(form, 'gallery_images').map((item) => uploadImage(BUCKETS.projects, item)),
+  )
+  const failed = uploads.find((result) => 'error' in result)
+  if (failed && 'error' in failed) return { error: failed.error }
+
+  const uploaded = uploads.flatMap((result) => ('url' in result ? [result.url] : []))
+  return {
+    paths: [...uploaded, ...allFields(form, 'gallery_urls')],
+    uploaded,
+  }
+}
+
+async function cleanupUploads(urls: string[]): Promise<void> {
+  await Promise.all(urls.map((url) => deleteImage(BUCKETS.projects, url)))
+}
+
+async function saveGallery(
+  supabase: Awaited<ReturnType<typeof createClient>>,
   projectId: number,
-  errorPath: string,
-): Promise<void> {
-  const supabase = await createClient()
+  paths: string[],
+): Promise<string | null> {
+  if (paths.length === 0) return null
 
   const { data: last } = await supabase
     .from('project_images')
@@ -82,20 +103,6 @@ async function addGalleryImages(
     .maybeSingle()
 
   let sortOrder = last?.sort_order ?? 0
-
-  const uploads = await Promise.all(
-    files(form, 'gallery_images').map((file) => uploadImage(BUCKETS.projects, file)),
-  )
-  const failed = uploads.find((result) => 'error' in result)
-  if (failed && 'error' in failed) flashError(errorPath, failed.error)
-
-  const paths = [
-    ...uploads.flatMap((result) => ('url' in result ? [result.url] : [])),
-    ...allFields(form, 'gallery_urls'),
-  ]
-
-  if (paths.length === 0) return
-
   const rows = paths.map((path) => ({
     project_id: projectId,
     image_path: path,
@@ -104,29 +111,31 @@ async function addGalleryImages(
   }))
 
   const { error } = await supabase.from('project_images').insert(rows)
-  if (error) flashError(errorPath, dbError(error))
+  return error ? dbError(error) : null
 }
 
 /**
  * Menghapus baris gambar utama lama beserta file Storage-nya.
  * `projects.image` tidak disentuh karena sudah menunjuk gambar baru.
  */
-async function removePrimaryImage(projectId: number, currentImage: string | null): Promise<void> {
+async function removeOldPrimary(projectId: number, currentImage: string | null): Promise<void> {
+  if (!currentImage) return
+
   const supabase = await createClient()
-
-  const { data: primary } = await supabase
+  await deleteImage(BUCKETS.projects, currentImage)
+  await supabase
     .from('project_images')
-    .select('id, image_path')
+    .delete()
     .eq('project_id', projectId)
-    .eq('is_primary', true)
-    .maybeSingle()
+    .eq('image_path', currentImage)
+}
 
-  if (primary) {
-    await deleteImage(BUCKETS.projects, primary.image_path)
-    await supabase.from('project_images').delete().eq('id', primary.id)
-  } else {
-    await deleteImage(BUCKETS.projects, currentImage)
-  }
+async function restoreImage(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  projectId: number,
+  currentImage: string | null,
+): Promise<void> {
+  await supabase.from('projects').update({ image: currentImage }).eq('id', projectId)
 }
 
 function revalidatePublic() {
@@ -144,6 +153,14 @@ export async function storeProject(form: FormData): Promise<void> {
   const imageResult = await resolveMainImage(form)
   if ('error' in imageResult) flashError(`${INDEX}/create`, imageResult.error)
   const image = imageResult.url
+  const uploaded = [...(image ? [image] : [])]
+
+  const gallery = await prepareGallery(form)
+  if ('error' in gallery) {
+    await cleanupUploads(uploaded)
+    flashError(`${INDEX}/create`, gallery.error)
+  }
+  uploaded.push(...gallery.uploaded)
 
   const supabase = await createClient()
   const { data: created, error } = await supabase
@@ -152,7 +169,10 @@ export async function storeProject(form: FormData): Promise<void> {
     .select('id')
     .single()
 
-  if (error || !created) flashError(`${INDEX}/create`, dbError(error))
+  if (error || !created) {
+    await cleanupUploads(uploaded)
+    flashError(`${INDEX}/create`, dbError(error))
+  }
 
   if (image) {
     const { error: primaryError } = await supabase.from('project_images').insert({
@@ -161,10 +181,19 @@ export async function storeProject(form: FormData): Promise<void> {
       is_primary: true,
       sort_order: 0,
     })
-    if (primaryError) flashError(`${INDEX}/create`, dbError(primaryError))
+    if (primaryError) {
+      await supabase.from('projects').delete().eq('id', created.id)
+      await cleanupUploads(uploaded)
+      flashError(`${INDEX}/create`, dbError(primaryError))
+    }
   }
 
-  await addGalleryImages(form, created.id, `${INDEX}/create`)
+  const galleryError = await saveGallery(supabase, created.id, gallery.paths)
+  if (galleryError) {
+    await supabase.from('projects').delete().eq('id', created.id)
+    await cleanupUploads(uploaded)
+    flashError(`${INDEX}/create`, galleryError)
+  }
 
   revalidatePublic()
   flashSuccess(INDEX, 'Proyek berhasil ditambahkan.')
@@ -182,6 +211,14 @@ export async function updateProject(form: FormData): Promise<void> {
   const imageResult = await resolveMainImage(form)
   if ('error' in imageResult) flashError(`${INDEX}/${id}/edit`, imageResult.error)
   const image = imageResult.url
+  const uploaded = [...(image ? [image] : [])]
+
+  const gallery = await prepareGallery(form)
+  if ('error' in gallery) {
+    await cleanupUploads(uploaded)
+    flashError(`${INDEX}/${id}/edit`, gallery.error)
+  }
+  uploaded.push(...gallery.uploaded)
 
   const supabase = await createClient()
   const { data: current, error: readError } = await supabase
@@ -189,28 +226,50 @@ export async function updateProject(form: FormData): Promise<void> {
     .select('image')
     .eq('id', id)
     .maybeSingle()
-  if (readError) flashError(`${INDEX}/${id}/edit`, dbError(readError))
+  if (readError) {
+    await cleanupUploads(uploaded)
+    flashError(`${INDEX}/${id}/edit`, dbError(readError))
+  }
 
   const { error } = await supabase
     .from('projects')
     .update({ ...data, slug: slugify(data.title), image })
     .eq('id', id)
 
-  if (error) flashError(`${INDEX}/${id}/edit`, dbError(error))
-
-  if (image && image !== current?.image) {
-    await removePrimaryImage(id, current?.image ?? null)
-
-    const { error: primaryError } = await supabase.from('project_images').insert({
-      project_id: id,
-      image_path: image,
-      is_primary: true,
-      sort_order: 0,
-    })
-    if (primaryError) flashError(`${INDEX}/${id}/edit`, dbError(primaryError))
+  if (error) {
+    await cleanupUploads(uploaded)
+    flashError(`${INDEX}/${id}/edit`, dbError(error))
   }
 
-  await addGalleryImages(form, id, `${INDEX}/${id}/edit`)
+  let primaryId: number | null = null
+  if (image && image !== current?.image) {
+    const { data: primary, error: primaryError } = await supabase
+      .from('project_images')
+      .insert({
+        project_id: id,
+        image_path: image,
+        is_primary: true,
+        sort_order: 0,
+      })
+      .select('id')
+      .single()
+    if (primaryError) {
+      await restoreImage(supabase, id, current?.image ?? null)
+      await cleanupUploads(uploaded)
+      flashError(`${INDEX}/${id}/edit`, dbError(primaryError))
+    }
+    primaryId = primary?.id ?? null
+  }
+
+  const galleryError = await saveGallery(supabase, id, gallery.paths)
+  if (galleryError) {
+    if (primaryId) await supabase.from('project_images').delete().eq('id', primaryId)
+    await restoreImage(supabase, id, current?.image ?? null)
+    await cleanupUploads(uploaded)
+    flashError(`${INDEX}/${id}/edit`, galleryError)
+  }
+
+  if (primaryId) await removeOldPrimary(id, current?.image ?? null)
 
   revalidatePublic()
   flashSuccess(INDEX, 'Proyek berhasil diperbarui.')

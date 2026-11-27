@@ -6,6 +6,7 @@ import {
   boolValue,
   dbError,
   field,
+  file,
   flashError,
   flashSuccess,
   intValue,
@@ -39,9 +40,9 @@ async function payload(form: FormData): Promise<Payload> {
 
 /** Foto layanan opsional: file diunggah lebih dulu, URL dipakai bila tidak ada file. */
 async function resolveImage(form: FormData): Promise<{ url: string | null } | { error: string }> {
-  const [file] = form.getAll('image').filter((value): value is File => value instanceof File)
-  if (file && file.size > 0) {
-    const result = await uploadImage(BUCKETS.services, file)
+  const uploaded = file(form, 'image')
+  if (uploaded) {
+    const result = await uploadImage(BUCKETS.services, uploaded)
     return 'error' in result ? { error: result.error } : { url: result.url }
   }
   return { url: nullableText(form, 'image_url') }

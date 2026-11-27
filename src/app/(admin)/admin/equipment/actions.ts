@@ -9,6 +9,7 @@ import {
   boolValue,
   dbError,
   field,
+  file,
   files,
   flashError,
   flashSuccess,
@@ -89,17 +90,59 @@ async function payload(form: FormData): Promise<Payload | string> {
   }
 }
 
-async function resolveMainImage(form: FormData): Promise<{ url: string | null } | { error: string }> {
-  const [file] = form.getAll('image').filter((value): value is File => value instanceof File)
-  if (file && file.size > 0) {
-    const result = await uploadImage(BUCKETS.equipment, file)
-    return 'error' in result ? { error: result.error } : { url: result.url }
-  }
-  return { url: nullableText(form, 'image_url') }
+type PreparedMedia = {
+  image: string | null
+  galleryPaths: string[]
+  uploaded: string[]
 }
 
-async function addGalleryImages(form: FormData, equipmentId: number, errorPath: string): Promise<void> {
-  const supabase = await createClient()
+/** Hapus file Storage yang sudah ter-upload bila transaksi DB gagal. */
+async function cleanupUploads(urls: string[]): Promise<void> {
+  await Promise.all(urls.map((url) => deleteImage(BUCKETS.equipment, url)))
+}
+
+/**
+ * Semua file divalidasi dan diunggah SEBELUM baris equipment disentuh.
+ * Dengan begitu error format/ukuran tidak pernah menghasilkan data setengah jadi.
+ */
+async function prepareMedia(form: FormData): Promise<PreparedMedia | { error: string }> {
+  const uploaded: string[] = []
+  let image: string | null = nullableText(form, 'image_url')
+
+  const mainFile = file(form, 'image')
+  if (mainFile) {
+    const result = await uploadImage(BUCKETS.equipment, mainFile)
+    if ('error' in result) return { error: result.error }
+    image = result.url
+    uploaded.push(result.url)
+  }
+
+  const uploads = await Promise.all(
+    files(form, 'gallery_images').map((item) => uploadImage(BUCKETS.equipment, item)),
+  )
+  const failed = uploads.find((result) => 'error' in result)
+  if (failed && 'error' in failed) {
+    await cleanupUploads(uploaded)
+    return { error: failed.error }
+  }
+
+  const galleryFiles = uploads.flatMap((result) => ('url' in result ? [result.url] : []))
+  uploaded.push(...galleryFiles)
+
+  return {
+    image,
+    galleryPaths: [...galleryFiles, ...allFields(form, 'gallery_urls')],
+    uploaded,
+  }
+}
+
+/** Insert baris galeri setelah record induk tersedia. Mengembalikan pesan error atau null. */
+async function saveGallery(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  equipmentId: number,
+  paths: string[],
+): Promise<string | null> {
+  if (paths.length === 0) return null
 
   const { data: last } = await supabase
     .from('equipment_images')
@@ -110,20 +153,6 @@ async function addGalleryImages(form: FormData, equipmentId: number, errorPath: 
     .maybeSingle()
 
   let sortOrder = last?.sort_order ?? 0
-
-  const uploads = await Promise.all(
-    files(form, 'gallery_images').map((file) => uploadImage(BUCKETS.equipment, file)),
-  )
-  const failed = uploads.find((result) => 'error' in result)
-  if (failed && 'error' in failed) flashError(errorPath, failed.error)
-
-  const paths = [
-    ...uploads.flatMap((result) => ('url' in result ? [result.url] : [])),
-    ...allFields(form, 'gallery_urls'),
-  ]
-
-  if (paths.length === 0) return
-
   const rows = paths.map((path) => ({
     equipment_id: equipmentId,
     image_path: path,
@@ -132,29 +161,32 @@ async function addGalleryImages(form: FormData, equipmentId: number, errorPath: 
   }))
 
   const { error } = await supabase.from('equipment_images').insert(rows)
-  if (error) flashError(errorPath, dbError(error))
+  return error ? dbError(error) : null
 }
 
 /**
- * Menghapus gambar utama lama. `equipment.image` tidak disentuh karena sudah
- * menunjuk gambar baru pada baris `equipment`.
+ * Gambar lama baru dihapus setelah semua langkah lain berhasil, supaya error
+ * di tengah jalan tidak membuat baris menunjuk ke file yang sudah hilang.
  */
-async function removePrimaryImage(equipmentId: number, currentImage: string | null): Promise<void> {
+async function removeOldPrimary(equipmentId: number, currentImage: string | null): Promise<void> {
+  if (!currentImage) return
+
   const supabase = await createClient()
-
-  const { data: primary } = await supabase
+  await deleteImage(BUCKETS.equipment, currentImage)
+  await supabase
     .from('equipment_images')
-    .select('id, image_path')
+    .delete()
     .eq('equipment_id', equipmentId)
-    .eq('is_primary', true)
-    .maybeSingle()
+    .eq('image_path', currentImage)
+}
 
-  if (primary) {
-    await deleteImage(BUCKETS.equipment, primary.image_path)
-    await supabase.from('equipment_images').delete().eq('id', primary.id)
-  } else {
-    await deleteImage(BUCKETS.equipment, currentImage)
-  }
+/** Kembalikan kolom image bila transaksi gagal setelah DB diperbarui. */
+async function restoreImage(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  equipmentId: number,
+  currentImage: string | null,
+): Promise<void> {
+  await supabase.from('equipment').update({ image: currentImage }).eq('id', equipmentId)
 }
 
 function revalidatePublic() {
@@ -169,30 +201,41 @@ export async function storeEquipment(form: FormData): Promise<void> {
   const data = await payload(form)
   if (typeof data === 'string') flashError(`${INDEX}/create`, data)
 
-  const imageResult = await resolveMainImage(form)
-  if ('error' in imageResult) flashError(`${INDEX}/create`, imageResult.error)
-  const image = imageResult.url
+  const media = await prepareMedia(form)
+  if ('error' in media) flashError(`${INDEX}/create`, media.error)
 
   const supabase = await createClient()
   const { data: created, error } = await supabase
     .from('equipment')
-    .insert({ ...data, slug: slugify(data.name), image })
+    .insert({ ...data, slug: slugify(data.name), image: media.image })
     .select('id')
     .single()
 
-  if (error || !created) flashError(`${INDEX}/create`, dbError(error))
+  if (error || !created) {
+    await cleanupUploads(media.uploaded)
+    flashError(`${INDEX}/create`, dbError(error))
+  }
 
-  if (image) {
+  if (media.image) {
     const { error: primaryError } = await supabase.from('equipment_images').insert({
       equipment_id: created.id,
-      image_path: image,
+      image_path: media.image,
       is_primary: true,
       sort_order: 0,
     })
-    if (primaryError) flashError(`${INDEX}/create`, dbError(primaryError))
+    if (primaryError) {
+      await supabase.from('equipment').delete().eq('id', created.id)
+      await cleanupUploads(media.uploaded)
+      flashError(`${INDEX}/create`, dbError(primaryError))
+    }
   }
 
-  await addGalleryImages(form, created.id, `${INDEX}/create`)
+  const galleryError = await saveGallery(supabase, created.id, media.galleryPaths)
+  if (galleryError) {
+    await supabase.from('equipment').delete().eq('id', created.id)
+    await cleanupUploads(media.uploaded)
+    flashError(`${INDEX}/create`, galleryError)
+  }
 
   revalidatePublic()
   flashSuccess(INDEX, 'Alat berat berhasil ditambahkan.')
@@ -207,9 +250,8 @@ export async function updateEquipment(form: FormData): Promise<void> {
   const data = await payload(form)
   if (typeof data === 'string') flashError(`${INDEX}/${id}/edit`, data)
 
-  const imageResult = await resolveMainImage(form)
-  if ('error' in imageResult) flashError(`${INDEX}/${id}/edit`, imageResult.error)
-  const image = imageResult.url
+  const media = await prepareMedia(form)
+  if ('error' in media) flashError(`${INDEX}/${id}/edit`, media.error)
 
   const supabase = await createClient()
   const { data: current, error: readError } = await supabase
@@ -217,28 +259,50 @@ export async function updateEquipment(form: FormData): Promise<void> {
     .select('image')
     .eq('id', id)
     .maybeSingle()
-  if (readError) flashError(`${INDEX}/${id}/edit`, dbError(readError))
+  if (readError) {
+    await cleanupUploads(media.uploaded)
+    flashError(`${INDEX}/${id}/edit`, dbError(readError))
+  }
 
   const { error } = await supabase
     .from('equipment')
-    .update({ ...data, slug: slugify(data.name), image })
+    .update({ ...data, slug: slugify(data.name), image: media.image })
     .eq('id', id)
 
-  if (error) flashError(`${INDEX}/${id}/edit`, dbError(error))
-
-  if (image && image !== current?.image) {
-    await removePrimaryImage(id, current?.image ?? null)
-
-    const { error: primaryError } = await supabase.from('equipment_images').insert({
-      equipment_id: id,
-      image_path: image,
-      is_primary: true,
-      sort_order: 0,
-    })
-    if (primaryError) flashError(`${INDEX}/${id}/edit`, dbError(primaryError))
+  if (error) {
+    await cleanupUploads(media.uploaded)
+    flashError(`${INDEX}/${id}/edit`, dbError(error))
   }
 
-  await addGalleryImages(form, id, `${INDEX}/${id}/edit`)
+  let primaryId: number | null = null
+  if (media.image && media.image !== current?.image) {
+    const { data: primary, error: primaryError } = await supabase
+      .from('equipment_images')
+      .insert({
+        equipment_id: id,
+        image_path: media.image,
+        is_primary: true,
+        sort_order: 0,
+      })
+      .select('id')
+      .single()
+    if (primaryError) {
+      await restoreImage(supabase, id, current?.image ?? null)
+      await cleanupUploads(media.uploaded)
+      flashError(`${INDEX}/${id}/edit`, dbError(primaryError))
+    }
+    primaryId = primary?.id ?? null
+  }
+
+  const galleryError = await saveGallery(supabase, id, media.galleryPaths)
+  if (galleryError) {
+    if (primaryId) await supabase.from('equipment_images').delete().eq('id', primaryId)
+    await restoreImage(supabase, id, current?.image ?? null)
+    await cleanupUploads(media.uploaded)
+    flashError(`${INDEX}/${id}/edit`, galleryError)
+  }
+
+  if (primaryId) await removeOldPrimary(id, current?.image ?? null)
 
   revalidatePublic()
   flashSuccess(INDEX, 'Alat berat berhasil diperbarui.')

@@ -71,9 +71,21 @@ export function allFields(form: FormData, name: string): string[] {
     .filter((value) => value !== '')
 }
 
-/** File dari `<input type="file" name="x" multiple>`. */
+/**
+ * File dari `<input type="file" name="x" multiple>`.
+ * Input file yang tidak diisi tetap mengirim objek `File` kosong; jangan
+ * dianggap sebagai unggahan karena akan ditolak storage dengan error blob.
+ */
 export function files(form: FormData, name: string): File[] {
-  return form.getAll(name).filter((value): value is File => value instanceof File)
+  return form.getAll(name).filter(
+    (value): value is File =>
+      value instanceof File && value.size > 0 && value.name !== '',
+  )
+}
+
+/** File pertama, atau `null` bila input tidak diisi. */
+export function file(form: FormData, name: string): File | null {
+  return files(form, name)[0] ?? null
 }
 
 /**

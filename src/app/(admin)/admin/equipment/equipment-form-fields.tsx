@@ -35,6 +35,7 @@ export type EquipmentDefaults = {
   status?: string | null
   is_featured?: boolean | null
   total_units?: number | null
+  available_units?: number | null
   image?: string | null
 }
 
@@ -125,7 +126,7 @@ export function EquipmentFormFields({
           htmlFor="available_units"
           hint="Dikosongkan berarti sama dengan total unit."
         >
-          <TextInput name="available_units" type="number" />
+          <TextInput name="available_units" type="number" defaultValue={defaults.available_units ?? ''} />
         </Field>
       </div>
 

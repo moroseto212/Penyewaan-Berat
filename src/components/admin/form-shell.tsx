@@ -5,6 +5,7 @@ import { Card } from './form-controls'
 import { Flash } from './flash'
 import { PageHeader } from './page-header'
 import { SubmitButton } from './submit-button'
+import { UnsavedGuard } from './unsaved-guard'
 
 type Props = {
   title: string
@@ -38,7 +39,7 @@ export function FormShell({
   after,
 }: Props) {
   return (
-    <>
+    <UnsavedGuard>
       <Flash error={error} />
 
       <PageHeader title={title} description={description} backHref={backHref} />
@@ -60,6 +61,6 @@ export function FormShell({
       </Card>
 
       {after && <div className={`${maxWidth} mt-6`}>{after}</div>}
-    </>
+    </UnsavedGuard>
   )
 }

@@ -149,31 +149,7 @@ export function Checkbox({
   )
 }
 
-export function FileInput({
-  name,
-  accept = 'image/jpeg,image/png,image/webp,image/avif',
-  multiple,
-  hint,
-}: {
-  name: string
-  accept?: string
-  multiple?: boolean
-  hint?: string
-}) {
-  return (
-    <div>
-      <input
-        type="file"
-        id={name}
-        name={name}
-        accept={accept}
-        multiple={multiple}
-        className="block w-full text-sm text-gray-700 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-brand file:text-ink file:font-semibold file:cursor-pointer hover:file:bg-brand-dark"
-      />
-      {hint && <p className="text-xs text-gray-500 mt-1">{hint}</p>}
-    </div>
-  )
-}
+export { FileInput } from './file-input'
 
 export function HiddenId({ name, value }: { name: string; value: string | number }) {
   return <input type="hidden" name={name} value={value} />

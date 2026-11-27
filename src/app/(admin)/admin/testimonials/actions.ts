@@ -6,6 +6,7 @@ import {
   boolValue,
   dbError,
   field,
+  file,
   flashError,
   flashSuccess,
   intValue,
@@ -49,9 +50,9 @@ async function payload(form: FormData): Promise<Payload | string> {
 }
 
 async function resolvePhoto(form: FormData): Promise<{ url: string | null } | { error: string }> {
-  const [file] = form.getAll('photo').filter((value): value is File => value instanceof File)
-  if (file && file.size > 0) {
-    const result = await uploadImage(BUCKETS.testimonials, file)
+  const uploaded = file(form, 'photo')
+  if (uploaded) {
+    const result = await uploadImage(BUCKETS.testimonials, uploaded)
     return 'error' in result ? { error: result.error } : { url: result.url }
   }
   return { url: nullableText(form, 'photo_url') }

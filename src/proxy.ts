@@ -1,7 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
-import { isAllowedAdminEmail, supabaseUrl } from '@/lib/supabase/config'
+import { authCookieOptions, isAllowedAdminEmail, supabaseUrl } from '@/lib/supabase/config'
 import type { Database } from '@/lib/supabase/types'
 
 /**
@@ -28,6 +28,7 @@ export async function proxy(request: NextRequest) {
     supabaseUrl,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? 'anon-key-belum-diisi',
     {
+      cookieOptions: authCookieOptions,
       cookies: {
         getAll() {
           return request.cookies.getAll()

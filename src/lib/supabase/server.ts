@@ -1,7 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 
-import { isSupabaseConfigured, supabaseUrl } from './config'
+import { authCookieOptions, isSupabaseConfigured, supabaseUrl } from './config'
 import type { Database } from './types'
 
 export async function createClient() {
@@ -12,6 +12,7 @@ export async function createClient() {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? 'anon-key-belum-diisi',
     {
       db: { retry: isSupabaseConfigured },
+      cookieOptions: authCookieOptions,
       cookies: {
         getAll() {
           return cookieStore.getAll()

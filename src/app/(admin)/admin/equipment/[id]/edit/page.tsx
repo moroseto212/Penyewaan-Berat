@@ -65,6 +65,7 @@ export default async function EquipmentEditPage({ params, searchParams }: Props)
           status: equipment.status,
           is_featured: equipment.is_featured,
           total_units: equipment.total_units,
+          available_units: equipment.available_units,
           image: equipment.image,
         }}
       />

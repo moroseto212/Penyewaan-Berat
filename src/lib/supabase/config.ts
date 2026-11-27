@@ -17,6 +17,18 @@ export const isSupabaseConfigured = Boolean(url && anonKey && !url.includes('xxx
 export const supabaseUrl = isSupabaseConfigured ? (url as string) : 'http://127.0.0.1:54321'
 
 /**
+ * Cookie sesi admin: tidak bisa dibaca JavaScript, hanya dikirim lewat HTTPS
+ * di produksi, dan kedaluwarsa setelah 7 hari (default @supabase/ssr 400 hari).
+ * Browser client sengaja tidak dipakai, sehingga HttpOnly aman.
+ */
+export const authCookieOptions = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === 'production',
+  sameSite: 'lax',
+  maxAge: 60 * 60 * 24 * 7,
+} as const
+
+/**
  * Satu-satunya email yang diizinkan masuk panel admin (env `ADMIN_EMAIL`).
  * Tidak diset -> semua user yang punya baris `admin_users` boleh masuk.
  * Hanya dibaca di sisi server (proxy & requireAdmin), tidak pernah di-split ke browser.
