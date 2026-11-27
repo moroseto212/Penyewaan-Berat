@@ -3,7 +3,8 @@ import type { ReactNode } from 'react'
 const CONTROL =
   'w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-brand focus:border-brand outline-none transition'
 
-export const BODY_HINT = 'Gunakan ## untuk judul, - untuk poin, dan baris kosong untuk paragraf.'
+export const BODY_HINT =
+  'Judul cukup ditulis sebagai baris pendek tanpa titik. Gunakan - untuk poin dan baris kosong untuk paragraf.'
 
 export function Field({
   label,

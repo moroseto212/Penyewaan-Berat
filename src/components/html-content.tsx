@@ -1,4 +1,5 @@
 const LEGACY_HTML = /^\s*<(?:h[1-6]|p|ul|ol|li|strong|em|b|i|a|br|blockquote|div|span|code|pre)\b[\s>]/i
+const HEADING_MAX = 60
 
 const ENTITIES: Record<string, string> = {
   '&': '&amp;',
@@ -12,6 +13,10 @@ function escapeText(value: string) {
   return value.replace(/[&<>"']/g, (char) => ENTITIES[char])
 }
 
+function isImplicitHeading(text: string) {
+  return text.length > 0 && text.length <= HEADING_MAX && !/^-\s+/.test(text) && !/\.$/.test(text)
+}
+
 function renderBlock(block: string) {
   const lines = block
     .split('\n')
@@ -19,8 +24,12 @@ function renderBlock(block: string) {
     .filter(Boolean)
 
   if (lines.length === 0) return ''
-  if (lines.length === 1 && /^##\s+/.test(lines[0])) {
-    return `<h2>${escapeText(lines[0].replace(/^##\s+/, ''))}</h2>`
+  if (lines.length === 1) {
+    const explicit = /^##\s+/.test(lines[0])
+    const text = explicit ? lines[0].replace(/^##\s+/, '') : lines[0]
+    if (explicit || isImplicitHeading(text)) {
+      return `<h2>${escapeText(text)}</h2>`
+    }
   }
   if (lines.every((line) => /^-\s+/.test(line))) {
     return `<ul>${lines
@@ -30,7 +39,7 @@ function renderBlock(block: string) {
   return `<p>${lines.map(escapeText).join('<br />')}</p>`
 }
 
-/** Teks biasa memakai `## Judul`, `- poin`, dan baris kosong untuk paragraf. */
+/** Baris judul pendek tidak memakai penanda; `## ` lama tetap diterima. */
 function renderText(value: string) {
   return value
     .replace(/\r\n?/g, '\n')
@@ -40,9 +49,8 @@ function renderText(value: string) {
 }
 
 /**
- * Field body ditulis admin. Teks biasa di-escape sebelum dirender; HTML lama
- * masih diterima supaya konten yang belum dikonversi tidak langsung rusak.
- * Jangan pernah arahkan input pengguna (mis. pesan kontak) ke komponen ini.
+ * Field body ditulis admin. Batas 60 karakter mencegah paragraf pendek
+ * salah terbaca sebagai judul. Jangan arahkan input pengguna ke komponen ini.
  */
 export function HtmlContent({ html, className = '' }: { html: string | null | undefined; className?: string }) {
   if (!html) return null
