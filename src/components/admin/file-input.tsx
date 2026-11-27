@@ -35,7 +35,7 @@ export function FileInput({
             setError(null)
           }
         }}
-        className="block w-full text-sm text-gray-700 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-brand file:text-ink file:font-semibold file:cursor-pointer hover:file:bg-brand-dark"
+        className="block w-full min-h-11 text-sm text-gray-700 file:mr-3 file:min-h-11 file:px-4 file:rounded-lg file:border-0 file:bg-brand file:text-ink file:font-semibold file:cursor-pointer hover:file:bg-brand-dark"
       />
       {error ? (
         <p role="alert" className="text-xs text-red-600 mt-1">

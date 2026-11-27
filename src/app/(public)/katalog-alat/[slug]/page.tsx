@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { EquipmentCard } from '@/components/equipment-card'
+import { MobileActionBar, type MobileAction } from '@/components/mobile-action-bar'
 import { NotConfiguredNotice } from '@/components/not-configured-notice'
 import { pageMetadata } from '@/lib/metadata'
 import {
@@ -70,6 +71,22 @@ export default async function EquipmentDetailPage({ params }: Props) {
     `Halo AlatBerat, saya tertarik menyewa ${item.name} (${item.brand ?? '-'}). Mohon informasi ketersediaan dan harga.`,
   )
 
+  const mobileActions: MobileAction[] = [
+    canRent
+      ? { label: 'Sewa Sekarang', href: '/kontak', icon: 'fas fa-paper-plane', tone: 'primary' as const }
+      : { label: 'Tidak Tersedia', icon: 'fas fa-ban', tone: 'muted' as const },
+    ...(SITE.whatsapp
+      ? [
+          {
+            label: 'WhatsApp',
+            href: `${SITE.whatsapp}?text=${whatsappText}`,
+            icon: 'fab fa-whatsapp',
+            tone: 'green' as const,
+          },
+        ]
+      : []),
+  ]
+
   const specRows: [string, string][] = [
     ['Merek', item.brand ?? '-'],
     ['Model', item.model ?? '-'],
@@ -83,7 +100,7 @@ export default async function EquipmentDetailPage({ params }: Props) {
     <>
       {/* Hero */}
       <section
-        className="relative bg-ink py-24 bg-cover bg-center"
+        className="relative bg-ink py-12 sm:py-24 bg-cover bg-center"
         style={{
           backgroundImage: 'url(https://images.unsplash.com/photo-1580674285054-bed31e145f59?w=1920&q=80)',
         }}
@@ -93,7 +110,7 @@ export default async function EquipmentDetailPage({ params }: Props) {
           <nav className="mb-6">
             <Link
               href="/katalog-alat"
-              className="text-gray-400 hover:text-brand transition-colors text-sm"
+              className="inline-flex min-h-11 items-center text-sm text-gray-400 transition-colors hover:text-brand"
             >
               <i className="fas fa-arrow-left mr-2" />
               Kembali ke Katalog
@@ -184,7 +201,7 @@ export default async function EquipmentDetailPage({ params }: Props) {
 
             {/* Sidebar booking */}
             <aside>
-              <div className="bg-surface rounded-2xl p-6 sm:p-8 sticky top-28">
+              <div className="bg-surface rounded-2xl p-5 sm:p-8 lg:sticky lg:top-28">
                 <div className="text-center mb-6">
                   <span className="px-4 py-1.5 text-sm font-semibold rounded-full bg-gray-500 text-white">
                     {item.status === 'available'
@@ -281,7 +298,7 @@ export default async function EquipmentDetailPage({ params }: Props) {
         </section>
       )}
 
-      <section className="py-16 bg-ink">
+      <section className="hidden py-16 bg-ink lg:block">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-2xl sm:text-3xl font-bold text-white mb-4">Tertarik dengan Alat Ini?</h2>
           <p className="text-gray-300 mb-8">
@@ -296,6 +313,8 @@ export default async function EquipmentDetailPage({ params }: Props) {
           </Link>
         </div>
       </section>
+
+      <MobileActionBar actions={mobileActions} />
     </>
   )
 }

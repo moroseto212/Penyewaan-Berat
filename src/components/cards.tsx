@@ -40,7 +40,7 @@ export function ProjectCard({
         )}
         <Link
           href={`/proyek/${project.slug}`}
-          className="text-brand font-medium hover:text-brand-dark transition-colors text-sm"
+          className="inline-flex min-h-11 items-center text-sm font-medium text-brand transition-colors hover:text-brand-dark"
         >
           Lihat Detail <i className="fas fa-arrow-right ml-1" />
         </Link>
@@ -162,7 +162,7 @@ export function BlogCard({
         <p className="text-gray-600 text-sm mb-4">{(post.excerpt ?? '').slice(0, 120)}</p>
         <Link
           href={`/blog/${post.slug}`}
-          className="text-brand font-medium hover:text-brand-dark transition-colors text-sm"
+          className="inline-flex min-h-11 items-center text-sm font-medium text-brand transition-colors hover:text-brand-dark"
         >
           Baca Selengkapnya <i className="fas fa-arrow-right ml-1" />
         </Link>

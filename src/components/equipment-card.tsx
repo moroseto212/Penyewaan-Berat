@@ -16,13 +16,13 @@ export function EquipmentCard({
 }) {
   return (
     <FadeIn className="bg-white rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-shadow group">
-      <div className="relative overflow-hidden">
+      <div className="relative h-44 overflow-hidden sm:h-52">
         <Image
           src={item.image || fallback}
           alt={item.name}
-          width={400}
-          height={208}
-          className="w-full h-52 object-cover group-hover:scale-110 transition-transform duration-500"
+          fill
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          className="object-cover group-hover:scale-110 transition-transform duration-500"
         />
         <div className="absolute top-3 right-3">
           <span
@@ -34,11 +34,11 @@ export function EquipmentCard({
           </span>
         </div>
       </div>
-      <div className="p-5">
+      <div className="p-4 sm:p-5">
         <span className="text-xs text-brand font-semibold uppercase tracking-wider">
           {item.category?.name ?? ''}
         </span>
-        <h3 className="text-lg font-bold text-ink mt-1 mb-2">{item.name}</h3>
+        <h3 className="text-base sm:text-lg font-bold text-ink mt-1 mb-2">{item.name}</h3>
         <div className="flex items-center text-sm text-gray-500 mb-1">
           <i className="fas fa-tag mr-1" />
           {item.brand}
@@ -47,7 +47,7 @@ export function EquipmentCard({
           {item.available_units}/{item.total_units} unit
         </div>
         <div className="flex items-center justify-between">
-          <span className="text-xl font-bold text-brand">
+          <span className="text-lg sm:text-xl font-bold text-brand">
             {formatRupiah(item.price)}
             {item.price_unit ?? '/hari'}
           </span>

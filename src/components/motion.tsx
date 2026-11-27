@@ -25,6 +25,7 @@ export function FadeIn({
 }) {
   return (
     <motion.div
+      data-motion-fade=""
       className={className}
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -66,6 +67,7 @@ export function Stagger({
 export function StaggerItem({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <motion.div
+      data-motion-fade=""
       className={className}
       variants={{
         hidden: { opacity: 0, y: 20 },
@@ -83,6 +85,7 @@ export function PageTransition({ children }: { children: ReactNode }) {
 
   return (
     <motion.div
+      data-motion-fade=""
       key={pathname}
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}

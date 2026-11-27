@@ -34,7 +34,7 @@ export function SubmitButton({
     danger: 'bg-red-600 text-white hover:bg-red-700',
   }
 
-  const sizes = compact ? 'px-3 py-1.5 text-xs' : 'px-5 py-2.5 text-sm'
+  const sizes = `inline-flex min-h-11 items-center justify-center ${compact ? 'px-3 text-xs' : 'px-5 py-2.5 text-sm'}`
 
   return (
     <button
@@ -42,7 +42,7 @@ export function SubmitButton({
       name={name}
       value={name}
       disabled={pending}
-      className={`inline-flex items-center justify-center rounded-lg font-semibold transition disabled:opacity-60 disabled:cursor-not-allowed ${variants[variant]} ${sizes} ${className}`}
+      className={`rounded-lg font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 ${variants[variant]} ${sizes} ${className}`}
     >
       {pending ? (
         <i className="fas fa-spinner fa-spin mr-2" />
@@ -75,7 +75,7 @@ export function ConfirmSubmit({
       onClick={(event) => {
         if (!window.confirm(message)) event.preventDefault()
       }}
-      className={`inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 transition disabled:opacity-60 ${className}`}
+      className={`inline-flex min-h-11 items-center justify-center rounded-lg border border-red-200 bg-red-50 px-4 text-sm font-semibold text-red-700 transition hover:bg-red-100 disabled:opacity-60 ${className}`}
     >
       <i className={`fas ${pending ? 'fa-spinner fa-spin' : icon} mr-1`} />
       {pending ? '...' : label}

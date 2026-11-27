@@ -9,7 +9,7 @@ export function WhatsAppButton() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Hubungi kami via WhatsApp"
-      className="fixed bottom-6 right-6 w-16 h-16 bg-green-500 rounded-full flex items-center justify-center shadow-lg hover:bg-green-600 transition-colors z-50 animate-bounce"
+      className="fixed bottom-6 right-6 hidden h-16 w-16 items-center justify-center rounded-full bg-green-500 shadow-lg transition-colors hover:bg-green-600 lg:flex lg:animate-bounce"
     >
       <i className="fab fa-whatsapp text-white text-3xl" />
     </a>

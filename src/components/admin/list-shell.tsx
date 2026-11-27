@@ -10,7 +10,7 @@ export function AddButton({ href, label }: { href: string; label: string }) {
   return (
     <Link
       href={href}
-      className="bg-brand hover:bg-brand-dark text-ink font-semibold px-5 py-2.5 rounded-lg transition duration-200 inline-flex items-center"
+      className="inline-flex min-h-11 items-center rounded-lg bg-brand px-5 py-2.5 font-semibold text-ink transition duration-200 hover:bg-brand-dark"
     >
       <i className="fas fa-plus mr-2" />
       {label}
@@ -52,10 +52,10 @@ export function ListCard({
         </div>
       ) : (
         <>
-          <div className="p-6">
+          <div className="p-4 sm:p-6">
             <Table head={head}>{children}</Table>
           </div>
-          <div className="px-6 py-4 border-t border-gray-100">
+          <div className="border-t border-gray-100 px-4 py-4 sm:px-6">
             <Pagination page={page} perPage={perPage} total={total} params={query} />
           </div>
         </>
@@ -80,7 +80,7 @@ export function RowActions({
     <div className="flex items-center gap-2">
       <Link
         href={editHref}
-        className="inline-flex items-center px-3 py-1.5 bg-brand/10 text-brand hover:bg-brand hover:text-ink rounded-lg text-xs font-medium transition duration-200"
+        className="inline-flex min-h-11 items-center rounded-lg bg-brand/10 px-4 text-xs font-medium text-brand transition duration-200 hover:bg-brand hover:text-ink"
       >
         <i className="fas fa-edit mr-1" />
         Edit

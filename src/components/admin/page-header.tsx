@@ -1,6 +1,15 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
+function tableId(head: string[]) {
+  const key = head.join('|')
+  let hash = 0
+  for (let index = 0; index < key.length; index += 1) {
+    hash = (hash * 31 + key.charCodeAt(index)) | 0
+  }
+  return `t${key.length}${Math.abs(hash).toString(36)}`
+}
+
 export function PageHeader({
   title,
   description,
@@ -20,7 +29,7 @@ export function PageHeader({
         {backHref && (
           <Link
             href={backHref}
-            className="inline-flex items-center text-xs text-gray-500 hover:text-brand transition mb-2"
+            className="inline-flex min-h-11 items-center text-xs text-gray-500 hover:text-brand transition mb-2"
           >
             <i className="fas fa-arrow-left mr-1" />
             {backLabel}
@@ -35,21 +44,33 @@ export function PageHeader({
 }
 
 export function Table({ head, children }: { head: string[]; children: ReactNode }) {
+  const id = tableId(head)
+  // Label kartu mobile diambil dari header yang sama dengan tabel desktop.
+  const labels = head
+    .map(
+      (label, index) =>
+        `[data-admin-table="${id}"] tbody td:nth-child(${index + 1})::before{content:${JSON.stringify(label).replace(/</g, '\\3C ')}}`,
+    )
+    .join('')
+
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="border-b border-gray-200 text-left text-xs text-gray-500 uppercase tracking-wide">
-            {head.map((column) => (
-              <th key={column} className="pb-3 font-medium whitespace-nowrap">
-                {column}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>{children}</tbody>
-      </table>
-    </div>
+    <>
+      <style dangerouslySetInnerHTML={{ __html: `@media (max-width:1023px){${labels}}` }} />
+      <div className="overflow-x-auto">
+        <table data-admin-table={id} className="admin-table w-full text-sm">
+          <thead>
+            <tr className="border-b border-gray-200 text-left text-xs text-gray-500 uppercase tracking-wide">
+              {head.map((column) => (
+                <th key={column} className="pb-3 font-medium whitespace-nowrap">
+                  {column}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>{children}</tbody>
+        </table>
+      </div>
+    </>
   )
 }
 

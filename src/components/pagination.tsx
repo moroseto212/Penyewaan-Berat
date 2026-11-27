@@ -33,7 +33,7 @@ export function Pagination({ page, lastPage, basePath, query = {} }: Props) {
   const visible = [...numbers].sort((a, b) => a - b)
 
   const itemClass =
-    'inline-flex items-center justify-center min-w-10 h-10 px-3 rounded-lg text-sm font-medium transition-colors'
+    'inline-flex h-11 min-w-11 items-center justify-center px-3 text-sm font-medium transition-colors rounded-lg'
   const idleClass = `${itemClass} bg-white text-ink border border-gray-200 hover:border-brand hover:text-brand`
   const activeClass = `${itemClass} bg-brand text-ink`
 

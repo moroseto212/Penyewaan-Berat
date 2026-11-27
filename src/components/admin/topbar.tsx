@@ -12,7 +12,7 @@ export function AdminTopbar({ name, email }: { name: string; email: string }) {
 
         <div className="flex items-center gap-3 ml-auto">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-full bg-brand flex items-center justify-center text-ink font-semibold text-sm">
+            <div className="h-11 w-11 rounded-full bg-brand flex items-center justify-center text-ink font-semibold text-sm">
               {initial}
             </div>
             <span className="hidden sm:block text-sm font-medium text-gray-700">{name}</span>
@@ -21,7 +21,8 @@ export function AdminTopbar({ name, email }: { name: string; email: string }) {
           <form action={logoutAction}>
             <button
               type="submit"
-              className="inline-flex items-center px-3 py-2 rounded-lg text-sm text-gray-600 hover:text-red-600 hover:bg-red-50 transition"
+              aria-label="Logout"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center px-3 rounded-lg text-sm text-gray-600 hover:text-red-600 hover:bg-red-50 transition"
             >
               <i className="fas fa-sign-out-alt mr-2" />
               <span className="hidden sm:inline">Logout</span>

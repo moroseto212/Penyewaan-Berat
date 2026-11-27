@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 const CONTROL =
-  'w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-brand focus:border-brand outline-none transition'
+  'w-full min-h-11 px-4 py-2.5 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-brand focus:border-brand outline-none transition'
 
 export const BODY_HINT =
   'Judul cukup ditulis sebagai baris pendek tanpa titik. Gunakan - untuk poin dan baris kosong untuk paragraf.'
@@ -137,12 +137,12 @@ export function Checkbox({
   hint?: string
 }) {
   return (
-    <label className="flex items-start gap-2 cursor-pointer">
+    <label className="flex min-h-11 cursor-pointer items-center gap-3 py-2">
       <input
         type="checkbox"
         name={name}
         defaultChecked={defaultChecked}
-        className="mt-0.5 h-4 w-4 text-brand focus:ring-brand border-gray-300 rounded"
+        className="h-5 w-5 shrink-0 text-brand focus:ring-brand border-gray-300 rounded"
       />
       <span>
         <span className="text-sm text-gray-700">{label}</span>
@@ -174,7 +174,7 @@ export function Card({
   return (
     <section className={`bg-white rounded-xl shadow-sm border border-gray-200 ${className}`}>
       {(title || actions) && (
-        <header className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-gray-200">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 px-4 py-4 sm:px-6">
           <div>
             {title && <h2 className="font-semibold text-ink">{title}</h2>}
             {description && <p className="text-xs text-gray-500 mt-0.5">{description}</p>}
@@ -182,7 +182,7 @@ export function Card({
           {actions}
         </header>
       )}
-      <div className="p-6">{children}</div>
+      <div className="p-4 sm:p-6">{children}</div>
     </section>
   )
 }

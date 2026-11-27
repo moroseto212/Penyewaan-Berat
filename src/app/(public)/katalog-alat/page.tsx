@@ -1,11 +1,12 @@
 import Link from 'next/link'
 
 import { EquipmentCard } from '@/components/equipment-card'
+import { EquipmentFilterForm, SORTS } from '@/components/equipment-filter-form'
+import { MobileActionBar, PUBLIC_ACTIONS } from '@/components/mobile-action-bar'
 import { PageHero } from '@/components/page-hero'
 import { Pagination } from '@/components/pagination'
 import { pageMetadata } from '@/lib/metadata'
 import { getCategories, getEquipmentList } from '@/lib/queries'
-import type { EquipmentSort } from '@/lib/queries'
 import { toPage, toParam } from '@/lib/site'
 
 export const metadata = pageMetadata({
@@ -14,20 +15,6 @@ export const metadata = pageMetadata({
     'Temukan alat berat yang sesuai dengan kebutuhan proyek Anda: excavator, bulldozer, dump truck, crane, forklift, dan lainnya. Tersedia untuk disewa dengan harga terbaik.',
   path: '/katalog-alat',
 })
-
-const SORTS: { value: EquipmentSort; label: string }[] = [
-  { value: 'terbaru', label: 'Terbaru' },
-  { value: 'termurah', label: 'Harga Termurah' },
-  { value: 'termahal', label: 'Harga Termahal' },
-  { value: 'nama-asc', label: 'Nama A-Z' },
-  { value: 'nama-desc', label: 'Nama Z-A' },
-]
-
-const STATUS_OPTIONS: { value: string; label: string }[] = [
-  { value: 'available', label: 'Tersedia' },
-  { value: 'rented', label: 'Disewa' },
-  { value: 'maintenance', label: 'Dalam Perawatan' },
-]
 
 const PER_PAGE = 12
 
@@ -67,126 +54,43 @@ export default async function EquipmentIndexPage({ searchParams }: Props) {
       <section className="py-12 sm:py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col lg:flex-row gap-8 sm:gap-10">
-            {/* Filter sidebar */}
-            <aside className="lg:w-60 shrink-0">
-              <div className="bg-surface rounded-2xl p-3 sm:p-4 sticky top-28">
+            {/* Filter: panel lipat di mobile, selalu terlihat di desktop */}
+            <div className="lg:hidden">
+              <details className="group rounded-xl border border-gray-200 bg-surface">
+                <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-semibold text-ink [&::-webkit-details-marker]:hidden">
+                  <span>
+                    <i className="fas fa-filter mr-2 text-brand" />
+                    Filter
+                  </span>
+                  <i className="fas fa-chevron-down text-xs transition-transform group-open:rotate-180" />
+                </summary>
+                <div className="border-t border-gray-200 px-4 py-4">
+                  <EquipmentFilterForm
+                    idPrefix="mobile"
+                    search={search}
+                    category={category}
+                    status={status}
+                    sort={sort}
+                    categories={categories}
+                  />
+                </div>
+              </details>
+            </div>
+
+            <aside className="hidden lg:block lg:w-60 shrink-0">
+              <div className="bg-surface rounded-2xl p-4 sticky top-28">
                 <h2 className="text-base font-bold text-ink mb-2.5">
                   <i className="fas fa-filter mr-2 text-brand" />
                   Filter
                 </h2>
-
-                <form action="/katalog-alat" method="GET">
-                  <div className="mb-3">
-                    <label htmlFor="filter-search" className="block text-sm font-medium text-ink mb-1.5">
-                      Cari
-                    </label>
-                    <div className="relative">
-                      <input
-                        id="filter-search"
-                        type="text"
-                        name="search"
-                        defaultValue={search}
-                        placeholder="Nama alat..."
-                        className="w-full pl-9 pr-4 py-2 bg-white border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 transition-colors"
-                      />
-                      <i className="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs" />
-                    </div>
-                  </div>
-
-                  <div className="mb-3">
-                    <label
-                      htmlFor="filter-category"
-                      className="block text-sm font-medium text-ink mb-1.5"
-                    >
-                      Kategori
-                    </label>
-                    <div className="relative">
-                      <select
-                        id="filter-category"
-                        name="category"
-                        defaultValue={category}
-                        className="w-full px-4 pr-9 py-2 bg-white border border-gray-200 rounded-lg text-sm appearance-none cursor-pointer focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 transition-colors"
-                      >
-                        <option value="">Semua Kategori</option>
-                        {categories.map((item) => (
-                          <option key={item.id} value={item.slug}>
-                            {item.name}
-                          </option>
-                        ))}
-                      </select>
-                      <i className="fas fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none text-xs" />
-                    </div>
-                  </div>
-
-                  <fieldset className="mb-3">
-                    <legend className="block text-sm font-medium text-ink mb-1.5">Status</legend>
-                    <div className="flex flex-wrap gap-1.5">
-                      <label className="cursor-pointer">
-                        <input
-                          type="radio"
-                          name="status"
-                          value=""
-                          defaultChecked={!status}
-                          className="peer sr-only"
-                        />
-                        <span className="inline-flex items-center px-2.5 py-1 bg-white border border-gray-200 rounded-full text-xs font-medium text-gray-600 transition-all hover:border-brand peer-checked:bg-brand peer-checked:text-ink peer-checked:border-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand/40">
-                          Semua
-                        </span>
-                      </label>
-                      {STATUS_OPTIONS.map((option) => (
-                        <label key={option.value} className="cursor-pointer">
-                          <input
-                            type="radio"
-                            name="status"
-                            value={option.value}
-                            defaultChecked={status === option.value}
-                            className="peer sr-only"
-                          />
-                          <span className="inline-flex items-center px-2.5 py-1 bg-white border border-gray-200 rounded-full text-xs font-medium text-gray-600 transition-all hover:border-brand peer-checked:bg-brand peer-checked:text-ink peer-checked:border-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand/40">
-                            {option.label}
-                          </span>
-                        </label>
-                      ))}
-                    </div>
-                  </fieldset>
-
-                  <div className="mb-3">
-                    <label htmlFor="filter-sort" className="block text-sm font-medium text-ink mb-1.5">
-                      Urutkan
-                    </label>
-                    <div className="relative">
-                      <select
-                        id="filter-sort"
-                        name="sort"
-                        defaultValue={sort}
-                        className="w-full px-4 pr-9 py-2 bg-white border border-gray-200 rounded-lg text-sm appearance-none cursor-pointer focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 transition-colors"
-                      >
-                        {SORTS.map((option) => (
-                          <option key={option.value} value={option.value}>
-                            {option.label}
-                          </option>
-                        ))}
-                      </select>
-                      <i className="fas fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none text-xs" />
-                    </div>
-                  </div>
-
-                  <button
-                    type="submit"
-                    className="w-full px-6 py-2 bg-brand text-ink text-sm font-semibold rounded-lg hover:bg-yellow-400 transition-all"
-                  >
-                    <i className="fas fa-search mr-2" />
-                    Terapkan Filter
-                  </button>
-
-                  <Link
-                    href="/katalog-alat"
-                    className="block w-full text-center mt-1.5 px-6 py-2 bg-white border border-gray-200 text-sm text-gray-500 font-medium rounded-lg hover:bg-gray-50 hover:text-brand transition-all"
-                  >
-                    <i className="fas fa-undo mr-1" />
-                    Reset Filter
-                  </Link>
-                </form>
+                <EquipmentFilterForm
+                  idPrefix="desktop"
+                  search={search}
+                  category={category}
+                  status={status}
+                  sort={sort}
+                  categories={categories}
+                />
               </div>
             </aside>
 
@@ -233,6 +137,8 @@ export default async function EquipmentIndexPage({ searchParams }: Props) {
           </div>
         </div>
       </section>
+
+      <MobileActionBar actions={PUBLIC_ACTIONS} />
     </>
   )
 }

@@ -46,7 +46,7 @@ export function Pagination({ page, perPage, total, params = {} }: Props) {
           <Link
             href={build(page - 1)}
             aria-label="Halaman sebelumnya"
-            className="px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-surface transition"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-gray-300 bg-white px-3 text-xs font-semibold text-gray-700 transition hover:bg-surface"
           >
             <i className="fas fa-chevron-left" />
           </Link>
@@ -62,7 +62,7 @@ export function Pagination({ page, perPage, total, params = {} }: Props) {
               key={item}
               href={build(item)}
               aria-current={item === page ? 'page' : undefined}
-              className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition ${
+              className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border px-3 text-xs font-semibold transition ${
                 item === page
                   ? 'bg-brand text-ink border-brand'
                   : 'bg-white border-gray-300 text-gray-700 hover:bg-surface'
@@ -77,7 +77,7 @@ export function Pagination({ page, perPage, total, params = {} }: Props) {
           <Link
             href={build(page + 1)}
             aria-label="Halaman berikutnya"
-            className="px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-surface transition"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-gray-300 bg-white px-3 text-xs font-semibold text-gray-700 transition hover:bg-surface"
           >
             <i className="fas fa-chevron-right" />
           </Link>

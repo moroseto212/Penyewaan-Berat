@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 
+import { MobileActionBar, PUBLIC_ACTIONS } from '@/components/mobile-action-bar'
 import { PageHero } from '@/components/page-hero'
 import { pageMetadata } from '@/lib/metadata'
 import { getServices } from '@/lib/queries'
@@ -131,6 +132,8 @@ export default async function ServicesIndexPage() {
           </Link>
         </div>
       </section>
+
+      <MobileActionBar actions={PUBLIC_ACTIONS} />
     </>
   )
 }

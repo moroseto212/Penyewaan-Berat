@@ -3,7 +3,7 @@
 import { useState } from 'react'
 
 const CONTROL =
-  'w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-brand focus:border-brand outline-none transition'
+  'w-full min-h-11 px-4 py-2.5 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-brand focus:border-brand outline-none transition'
 
 type Pair = { key: string; value: string }
 
@@ -40,7 +40,7 @@ export function SpecEditor({ specifications }: { specifications: unknown }) {
 
       <div className="space-y-2">
         {pairs.map((pair, index) => (
-          <div key={index} className="flex items-start gap-2">
+          <div key={index} className="flex flex-col gap-2 sm:flex-row sm:items-start">
             <input
               type="text"
               name="specs_keys"
@@ -61,7 +61,7 @@ export function SpecEditor({ specifications }: { specifications: unknown }) {
               type="button"
               onClick={() => setPairs((current) => current.filter((_, i) => i !== index))}
               aria-label="Hapus baris spesifikasi"
-              className="px-3 py-2.5 rounded-lg bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 transition"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-red-200 bg-red-50 px-3 text-red-600 transition hover:bg-red-100"
             >
               <i className="fas fa-times" />
             </button>
@@ -72,7 +72,7 @@ export function SpecEditor({ specifications }: { specifications: unknown }) {
       <button
         type="button"
         onClick={() => setPairs((current) => [...current, { key: '', value: '' }])}
-        className="mt-3 inline-flex items-center px-3 py-2 rounded-lg bg-brand/10 text-brand hover:bg-brand hover:text-ink text-xs font-semibold transition"
+        className="mt-3 inline-flex min-h-11 items-center rounded-lg bg-brand/10 px-4 text-xs font-semibold text-brand transition hover:bg-brand hover:text-ink"
       >
         <i className="fas fa-plus mr-1" />
         Tambah Baris

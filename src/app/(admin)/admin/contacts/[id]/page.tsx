@@ -87,7 +87,7 @@ export default async function ContactDetailPage({ params, searchParams }: Props)
               {contact.phone && (
                 <a
                   href={`tel:${contact.phone.replace(/\s+/g, '')}`}
-                  className="w-full inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-white border border-gray-300 text-gray-700 font-semibold text-sm hover:bg-surface transition"
+                  className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-surface"
                 >
                   <i className="fas fa-phone mr-2" />
                   Telepon
@@ -103,7 +103,7 @@ export default async function ContactDetailPage({ params, searchParams }: Props)
 
               <Link
                 href="/admin/contacts"
-                className="w-full inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-gray-100 text-gray-700 font-semibold text-sm hover:bg-gray-200 transition"
+                className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-gray-100 px-5 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-200"
               >
                 Kembali ke daftar
               </Link>

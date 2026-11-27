@@ -123,7 +123,10 @@ export default async function AdminDashboardPage({
       <Card
         title="Pesan Terbaru"
         actions={
-          <Link href="/admin/contacts" className="text-sm text-brand hover:underline">
+          <Link
+            href="/admin/contacts"
+            className="inline-flex min-h-11 items-center text-sm text-brand hover:underline"
+          >
             Lihat Semua
           </Link>
         }
@@ -135,7 +138,10 @@ export default async function AdminDashboardPage({
             {stats.recentContacts.map((contact) => (
               <tr key={contact.id} className="border-b border-gray-100 hover:bg-surface">
                 <Td className={contact.is_read ? '' : 'font-semibold'}>
-                  <Link href={`/admin/contacts/${contact.id}`} className="hover:text-brand">
+                  <Link
+                    href={`/admin/contacts/${contact.id}`}
+                    className="inline-flex min-h-11 items-center hover:text-brand"
+                  >
                     {contact.name}
                   </Link>
                 </Td>

@@ -2,6 +2,7 @@ import Link from 'next/link'
 
 import { BlogCard, ProjectCard, ServiceCard, TestimonialStrip } from '@/components/cards'
 import { EquipmentCard } from '@/components/equipment-card'
+import { MobileActionBar, PUBLIC_ACTIONS } from '@/components/mobile-action-bar'
 import { FadeIn, Stagger, StaggerItem } from '@/components/motion'
 import { SectionHeading } from '@/components/section-heading'
 import {
@@ -79,7 +80,7 @@ export default async function HomePage() {
 
       {/* Statistik — Stagger jadi grid-nya langsung (jangan pakai display:contents,
           karena elemen tanpa kotak layout tidak pernah terpicu IntersectionObserver) */}
-      <section className="py-20 bg-white">
+      <section className="py-12 sm:py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <Stagger className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-8">
             {STATS.map((stat) => (
@@ -100,7 +101,7 @@ export default async function HomePage() {
 
       {/* Alat unggulan */}
       {equipment.length > 0 && (
-        <section className="py-20 bg-surface">
+        <section className="py-12 sm:py-20 bg-surface">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <SectionHeading
               title="Alat Berat Unggulan"
@@ -125,7 +126,7 @@ export default async function HomePage() {
 
       {/* Layanan */}
       {services.length > 0 && (
-        <section className="py-20 bg-white">
+        <section className="py-12 sm:py-20 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <SectionHeading
               title="Layanan Kami"
@@ -142,7 +143,7 @@ export default async function HomePage() {
 
       {/* Proyek */}
       {projects.length > 0 && (
-        <section className="py-20 bg-surface">
+        <section className="py-12 sm:py-20 bg-surface">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <SectionHeading
               title="Proyek Terbaru"
@@ -170,7 +171,7 @@ export default async function HomePage() {
 
       {/* Artikel */}
       {posts.length > 0 && (
-        <section className="py-20 bg-surface">
+        <section className="py-12 sm:py-20 bg-surface">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <SectionHeading
               title="Artikel Terbaru"
@@ -195,7 +196,7 @@ export default async function HomePage() {
 
       {/* CTA */}
       <section
-        className="relative py-24 bg-ink overflow-hidden"
+        className="relative py-14 sm:py-24 bg-ink overflow-hidden"
         style={{
           backgroundImage: "url('https://lngrisk.co.id/wp-content/uploads/2024/12/excavator2.jpg')",
           backgroundSize: 'cover',
@@ -233,6 +234,8 @@ export default async function HomePage() {
           </FadeIn>
         </div>
       </section>
+
+      <MobileActionBar actions={PUBLIC_ACTIONS} />
     </>
   )
 }

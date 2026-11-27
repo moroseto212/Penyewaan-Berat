@@ -45,10 +45,13 @@ export function SiteHeader() {
   }, [open])
 
   return (
-    <nav className="bg-ink sticky top-0 z-50 shadow-lg">
+    <nav data-site-header="" className="bg-ink sticky top-0 z-50 shadow-lg">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
-          <Link href="/" className="text-2xl font-bold text-brand tracking-wide">
+        <div className="flex items-center justify-between h-16 sm:h-20">
+          <Link
+            href="/"
+            className="inline-flex min-h-11 items-center text-xl font-bold tracking-wide text-brand sm:text-2xl"
+          >
             <i className="fas fa-tractor mr-2" />
             AlatBerat
           </Link>
@@ -187,9 +190,10 @@ export function SiteHeader() {
               aria-label={open ? 'Tutup menu' : 'Buka menu'}
               aria-expanded={open}
               aria-controls="mobile-menu"
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center p-2 text-white hover:text-brand focus:outline-none"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 px-2 text-sm font-medium text-white hover:text-brand focus:outline-none"
             >
-              <i className={`fas ${open ? 'fa-xmark' : 'fa-bars'} text-2xl`} />
+              <i className={`fas ${open ? 'fa-xmark' : 'fa-bars'} text-xl sm:text-2xl`} />
+              <span>Menu</span>
             </button>
           </div>
         </div>

@@ -48,11 +48,11 @@ export function FormShell({
         <form action={action} className="space-y-5">
           {children}
 
-          <div className="flex items-center gap-3 pt-5 border-t border-gray-200">
-            <SubmitButton name={submitName} icon={submitIcon} />
+          <div className="flex flex-col gap-3 border-t border-gray-200 pt-5 sm:flex-row sm:items-center">
+            <SubmitButton name={submitName} icon={submitIcon} className="w-full sm:w-auto" />
             <Link
               href={backHref}
-              className="bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium px-6 py-2.5 rounded-lg transition duration-200"
+              className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-gray-100 px-6 py-2.5 font-medium text-gray-700 transition duration-200 hover:bg-gray-200 sm:w-auto"
             >
               Batal
             </Link>

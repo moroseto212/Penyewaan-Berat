@@ -45,7 +45,7 @@ export default async function AdminContactsPage({ searchParams }: Props) {
           <Link
             key={item.key}
             href={item.key === 'all' ? '/admin/contacts' : `/admin/contacts?filter=${item.key}`}
-            className={`px-4 py-2 rounded-lg text-xs font-semibold transition ${
+            className={`inline-flex min-h-11 items-center justify-center rounded-lg px-4 text-xs font-semibold transition ${
               filter === item.key
                 ? 'bg-brand text-ink'
                 : 'bg-white border border-gray-200 text-gray-600 hover:bg-surface'
@@ -75,7 +75,10 @@ export default async function AdminContactsPage({ searchParams }: Props) {
           >
             <Td className="text-gray-500 w-12">{(page - 1) * PER_PAGE + index + 1}</Td>
             <Td>
-              <Link href={`/admin/contacts/${contact.id}`} className="block">
+              <Link
+                href={`/admin/contacts/${contact.id}`}
+                className="flex min-h-11 flex-col justify-center"
+              >
                 <p className="font-medium text-ink hover:text-brand">{contact.name}</p>
                 <p className="text-xs text-gray-500">{contact.email}</p>
               </Link>
@@ -93,7 +96,7 @@ export default async function AdminContactsPage({ searchParams }: Props) {
               <div className="flex items-center gap-2">
                 <Link
                   href={`/admin/contacts/${contact.id}`}
-                  className="inline-flex items-center px-3 py-1.5 bg-brand/10 text-brand hover:bg-brand hover:text-ink rounded-lg text-xs font-medium transition duration-200"
+                  className="inline-flex min-h-11 items-center rounded-lg bg-brand/10 px-4 text-xs font-medium text-brand transition duration-200 hover:bg-brand hover:text-ink"
                 >
                   <i className="fas fa-eye mr-1" />
                   Detail

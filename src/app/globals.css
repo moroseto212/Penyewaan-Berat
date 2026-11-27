@@ -33,6 +33,27 @@ body {
   animation: marquee-kecil linear infinite;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .track-marquee,
+  [class*='animate-bounce'] {
+    animation: none;
+  }
+
+  [data-motion-fade] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+[data-site-header] :is(a, button, input):focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
 /* Konten body layanan / artikel / proyek dari database */
 .prose-content h2 {
   font-size: 1.35rem;
@@ -92,4 +113,59 @@ body {
 .prose-content a {
   color: #f4b400;
   text-decoration: underline;
+}
+
+/* Tabel admin berubah menjadi kartu pada layar sempit. */
+@media (max-width: 1023px) {
+  .admin-table thead {
+    display: none;
+  }
+
+  .admin-table tbody {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .admin-table tbody tr {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0.875rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.75rem;
+    background: #ffffff;
+  }
+
+  .admin-table tbody td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    width: auto;
+    min-width: 0;
+    padding: 0;
+    text-align: right;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .admin-table tbody td::before {
+    flex: 0 0 auto;
+    color: #6b7280;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.025em;
+    text-align: left;
+    text-transform: uppercase;
+  }
+
+  .admin-table tbody td:last-child {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+    text-align: left;
+  }
+
+  .admin-table tbody td > div {
+    flex-wrap: wrap;
+  }
 }
