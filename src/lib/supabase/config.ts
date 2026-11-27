@@ -21,12 +21,24 @@ export const supabaseUrl = isSupabaseConfigured ? (url as string) : 'http://127.
  * di produksi, dan kedaluwarsa setelah 7 hari (default @supabase/ssr 400 hari).
  * Browser client sengaja tidak dipakai, sehingga HttpOnly aman.
  */
+const AUTH_MAX_AGE = 60 * 60 * 24 * 7
+
 export const authCookieOptions = {
   httpOnly: true,
   secure: process.env.NODE_ENV === 'production',
   sameSite: 'lax',
-  maxAge: 60 * 60 * 24 * 7,
+  maxAge: AUTH_MAX_AGE,
 } as const
+
+/**
+ * @supabase/ssr menimpa `cookieOptions.maxAge` dengan 400 hari saat menulis,
+ * jadi batas sesi dipaksa ulang di adapter cookie. `maxAge: 0` dipertahankan
+ * karena dipakai untuk menghapus cookie saat logout.
+ */
+export function withAuthMaxAge<T extends { maxAge?: number }>(options: T): T {
+  if (options.maxAge === 0) return options
+  return { ...options, maxAge: AUTH_MAX_AGE }
+}
 
 /**
  * Satu-satunya email yang diizinkan masuk panel admin (env `ADMIN_EMAIL`).

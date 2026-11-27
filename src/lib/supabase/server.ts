@@ -1,7 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 
-import { authCookieOptions, isSupabaseConfigured, supabaseUrl } from './config'
+import { authCookieOptions, isSupabaseConfigured, supabaseUrl, withAuthMaxAge } from './config'
 import type { Database } from './types'
 
 export async function createClient() {
@@ -20,7 +20,7 @@ export async function createClient() {
         setAll(cookiesToSet) {
           try {
             cookiesToSet.forEach(({ name, value, options }) => {
-              cookieStore.set(name, value, options)
+              cookieStore.set(name, value, withAuthMaxAge(options))
             })
           } catch {
             // Di luar Server Component, `set` akan gagal.

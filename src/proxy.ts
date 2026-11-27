@@ -1,7 +1,12 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
-import { authCookieOptions, isAllowedAdminEmail, supabaseUrl } from '@/lib/supabase/config'
+import {
+  authCookieOptions,
+  isAllowedAdminEmail,
+  supabaseUrl,
+  withAuthMaxAge,
+} from '@/lib/supabase/config'
 import type { Database } from '@/lib/supabase/types'
 
 /**
@@ -37,7 +42,7 @@ export async function proxy(request: NextRequest) {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
           response = NextResponse.next({ request })
           cookiesToSet.forEach(({ name, value, options }) =>
-            response.cookies.set(name, value, options),
+            response.cookies.set(name, value, withAuthMaxAge(options)),
           )
         },
       },
