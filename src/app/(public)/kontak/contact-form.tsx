@@ -38,7 +38,7 @@ export function ContactForm() {
   }
 
   return (
-    <form action={formAction} className="space-y-6" noValidate>
+    <form action={formAction} className="space-y-6">
       {state.status === 'error' && state.message && (
         <div
           role="alert"
@@ -65,6 +65,7 @@ export function ContactForm() {
             id="name"
             name="name"
             defaultValue={values.name}
+            maxLength={255}
             required
             aria-invalid={Boolean(errors.name)}
             aria-describedby={errors.name ? 'name-error' : undefined}
@@ -111,6 +112,7 @@ export function ContactForm() {
             id="phone"
             name="phone"
             defaultValue={values.phone}
+            maxLength={50}
             className={inputClass}
             placeholder="+62 8xx-xxxx-xxxx"
           />
@@ -125,6 +127,7 @@ export function ContactForm() {
             id="company"
             name="company"
             defaultValue={values.company}
+            maxLength={255}
             className={inputClass}
             placeholder="Nama perusahaan"
           />
@@ -166,6 +169,8 @@ export function ContactForm() {
           name="message"
           rows={6}
           defaultValue={values.message}
+          minLength={10}
+          maxLength={5000}
           required
           aria-invalid={Boolean(errors.message)}
           aria-describedby={errors.message ? 'message-error' : undefined}
