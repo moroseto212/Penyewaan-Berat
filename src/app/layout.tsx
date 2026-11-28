@@ -4,6 +4,7 @@ import { Inter } from 'next/font/google'
 import { siteJsonLd } from '@/lib/metadata'
 import { SITE } from '@/lib/site'
 
+import './fontawesome.css'
 import './globals.css'
 
 const inter = Inter({
@@ -48,10 +49,6 @@ export default function RootLayout({
   return (
     <html lang="id" className={inter.variable}>
       <head>
-        <link
-          rel="stylesheet"
-          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
-        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: jsonLd }}
